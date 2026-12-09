@@ -111,3 +111,29 @@ def test_search_real_dataset_sanity():
     assert len(search(d, "Bengaluru")) == 23
     assert len(search(d, fresher_only=False)) == 231
     assert len(search(d)) == 164
+
+
+def test_min_years_word_boundary_and_numeric():
+    from jobfeed.feed import min_years
+    assert min_years("International (5+ years)") == 5
+    assert min_years(0) == 0
+    assert min_years("") is None
+
+
+def test_missing_city_and_internal_whitespace():
+    from jobfeed.feed import dedupe
+    jobs = [
+        {"id": "1", "title": "Data   Analyst", "company": "Acme  Labs", "experience": "Fresher", "posted_on": "2026-11-01"},
+        {"id": "2", "title": "Data Analyst", "company": "Acme Labs", "city": "Navi  Mumbai", "experience": "Fresher", "posted_on": "2026-11-02"},
+        {"id": "3", "title": "Data   Analyst", "company": "Acme  Labs", "city": "navi mumbai", "experience": "Fresher", "posted_on": "2026-11-03"},
+    ]
+    assert len(dedupe(jobs)) == 2
+    res = search(jobs, city="Mumbai", role_contains="data   analyst")
+    assert [j["id"] for j in res] == ["2"]
+    assert search(jobs, city="")[1]["city"] == ""
+
+
+def test_load_utf8_json(tmp_path):
+    p = tmp_path / "utf8_jobs.json"
+    p.write_text('[{"title": "Analyst — ₹10L"}]', encoding="utf-8")
+    assert load(p) == [{"title": "Analyst — ₹10L"}]

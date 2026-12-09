@@ -6,6 +6,12 @@ app = Flask(__name__)
 JOBS = load(Path(__file__).parent / "data" / "jobs.json")
 
 
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    return response
+
+
 @app.get("/")
 def index():
     return jsonify({"usage": "/jobs?city=Pune&q=analyst"})

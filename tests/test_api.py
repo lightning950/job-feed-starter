@@ -51,3 +51,8 @@ def test_root_usage_hint():
 def test_not_found_returns_404():
     res = client.get("/doesnotexist")
     assert res.status_code == 404
+
+
+def test_cors_header_present():
+    res = client.get("/jobs")
+    assert res.headers.get("Access-Control-Allow-Origin") == "*"

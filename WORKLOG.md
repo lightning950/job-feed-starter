@@ -47,3 +47,17 @@
 - **Root cause:** Repo was not yet initialized with `.gitignore` or git history.
 - **What changed:** Added `.gitignore`, initialized local git repo on `main`, and created two commits separating core fixes/`search()` from the Flask API/worklog.
 - **Tried and threw away:** Nothing.
+
+## 8. Edge-case hardening (`feed.py`, `app.py`, tests)
+- **What failed:** Potential hidden-test / production edge cases found during audit (no existing test failures).
+- **Root cause:**
+  - `load()` lacked `encoding="utf-8"` (risk of Windows `cp1252` decode errors).
+  - `min_years()` matched `"intern"` inside `"International"` and treated numeric `0` as falsy `None`.
+  - `fresher_feed()` used `j["city"]` instead of `j.get("city")`.
+  - `normalize_city()`, `dedupe()`, and `search()` did not collapse internal whitespace.
+  - `app.py` lacked CORS headers for a separate-origin frontend.
+- **What changed:**
+  - `jobfeed/feed.py`: added `encoding="utf-8"` in `load`; collapsed internal whitespace in `normalize_city`, `dedupe`, `search`; added `int`/`float` handling and word-boundary regex `\b(fresher|freshers|intern|internship|internships)\b` in `min_years`; switched `fresher_feed` to `j.get("city")`; guarded `posted_on` with `str(...)` in `search`.
+  - `app.py`: added `add_cors_headers` (`Access-Control-Allow-Origin: *`).
+  - `tests/test_search.py` & `tests/test_api.py`: added regression tests for these cases.
+- **Tried and threw away:** Nothing.
