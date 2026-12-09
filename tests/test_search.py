@@ -116,6 +116,7 @@ def test_search_real_dataset_sanity():
 def test_min_years_word_boundary_and_numeric():
     from jobfeed.feed import min_years
     assert min_years("International (5+ years)") == 5
+    assert min_years("Interns welcome") == 0
     assert min_years(0) == 0
     assert min_years("") is None
 

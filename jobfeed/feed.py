@@ -20,7 +20,7 @@ def min_years(experience):
     if isinstance(experience, (int, float)):
         return int(experience)
     e = str(experience).lower()
-    if re.search(r"\b(fresher|freshers|intern|internship|internships)\b", e):
+    if re.search(r"\b(fresher|freshers|intern|interns|internship|internships)\b", e):
         return 0
     nums = re.findall(r"\d+", e)
     return min(int(n) for n in nums) if nums else None
